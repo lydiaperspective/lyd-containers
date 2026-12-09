@@ -1,0 +1,5 @@
+# Real secrets never get committed - only .env.example
+.env
+**/.env
+!.env.example
+!**/.env.example

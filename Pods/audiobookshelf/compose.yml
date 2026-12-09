@@ -1,0 +1,27 @@
+# Audiobookshelf - audiobooks & podcasts
+# Run from /var/lydsrv/Pods/audiobookshelf:  podman-compose up -d
+name: audiobookshelf
+
+services:
+  audiobookshelf:
+    image: ghcr.io/advplyr/audiobookshelf:latest
+    container_name: audiobookshelf
+    restart: unless-stopped
+    # Run as lydia (uid 999 / gid 1000 samba) so the media library is readable/writable
+    # without touching folder permissions. keep-id maps host uid 999 -> container uid 999.
+    userns_mode: keep-id
+    user: "${PUID:-999}:${PGID:-1000}"
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${ABS_PORT:-13378}:80"
+    environment:
+      TZ: ${TZ:-America/Halifax}
+    volumes:
+      # Libraries (shared with other services -> lowercase z)
+      - ${AUDIOBOOKS_DIR:-/var/lydsrv/Media/audiobooks}:/audiobooks:z
+      - ${PODCASTS_DIR:-/var/lydsrv/Media/podcasts}:/podcasts:z
+      # Database + settings
+      - ${LYDSRV:-/var/lydsrv}/Storage/audiobookshelf/config:/config:Z
+      # Covers, cache, streams
+      - ${LYDSRV:-/var/lydsrv}/Storage/audiobookshelf/metadata:/metadata:Z
+      # Built-in ABS backups land in Backups/ instead of inside metadata
+      - ${LYDSRV:-/var/lydsrv}/Backups/audiobookshelf:/metadata/backups:Z

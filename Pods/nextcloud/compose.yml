@@ -1,0 +1,64 @@
+# Nextcloud (Apache) + PostgreSQL + Redis + background cron, 25GB max upload
+# Run from /var/lydsrv/Pods/nextcloud:  podman-compose up -d
+name: nextcloud
+
+services:
+  db:
+    image: docker.io/library/postgres:16-alpine
+    container_name: nextcloud_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-nextcloud}
+      POSTGRES_USER: ${POSTGRES_USER:-nextcloud}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ${LYDSRV:-/var/lydsrv}/Storage/nextcloud/postgres:/var/lib/postgresql/data:Z
+
+  redis:
+    image: docker.io/library/redis:7-alpine
+    container_name: nextcloud_redis
+    restart: unless-stopped
+
+  app:
+    image: docker.io/library/nextcloud:${NEXTCLOUD_VERSION:-apache}
+    container_name: nextcloud
+    restart: unless-stopped
+    depends_on:
+      - db
+      - redis
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${NEXTCLOUD_PORT:-8080}:80"
+    environment: &nc-env
+      TZ: ${TZ:-America/Halifax}
+      POSTGRES_HOST: db
+      POSTGRES_DB: ${POSTGRES_DB:-nextcloud}
+      POSTGRES_USER: ${POSTGRES_USER:-nextcloud}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      REDIS_HOST: redis
+      # First-run admin account (ignored after install)
+      NEXTCLOUD_ADMIN_USER: ${NEXTCLOUD_ADMIN_USER:-admin}
+      NEXTCLOUD_ADMIN_PASSWORD: ${NEXTCLOUD_ADMIN_PASSWORD}
+      NEXTCLOUD_TRUSTED_DOMAINS: ${NEXTCLOUD_TRUSTED_DOMAINS}
+      OVERWRITEPROTOCOL: ${OVERWRITEPROTOCOL:-https}
+      OVERWRITEHOST: ${OVERWRITEHOST:-}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-127.0.0.1 10.0.0.0/8 100.64.0.0/10}
+      # ---- 25GB uploads ----
+      PHP_UPLOAD_LIMIT: ${MAX_UPLOAD:-25G}
+      PHP_MEMORY_LIMIT: ${PHP_MEMORY_LIMIT:-1G}
+      APACHE_BODY_LIMIT: "0"        # 0 = unlimited at the Apache layer; PHP_UPLOAD_LIMIT is the real cap
+    volumes: &nc-volumes
+      - ${LYDSRV:-/var/lydsrv}/Storage/nextcloud/html:/var/www/html:Z
+      - ${LYDSRV:-/var/lydsrv}/Config/nextcloud/config:/var/www/html/config:Z
+      - ${LYDSRV:-/var/lydsrv}/Storage/nextcloud/data:/var/www/html/data:Z
+      # Optional: expose existing media/files as external storage
+      # - ${LYDSRV:-/var/lydsrv}/Media:/external/media:ro,z
+
+  cron:
+    image: docker.io/library/nextcloud:${NEXTCLOUD_VERSION:-apache}
+    container_name: nextcloud_cron
+    restart: unless-stopped
+    depends_on:
+      - app
+    entrypoint: /cron.sh
+    environment: *nc-env
+    volumes: *nc-volumes

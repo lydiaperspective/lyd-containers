@@ -1,0 +1,33 @@
+# Jellyfin - media server
+# Run from /var/lydsrv/Pods/jellyfin:  podman-compose up -d
+name: jellyfin
+
+services:
+  jellyfin:
+    image: docker.io/jellyfin/jellyfin:latest
+    container_name: jellyfin
+    restart: unless-stopped
+    userns_mode: keep-id
+    user: "${PUID:-999}:${PGID:-1000}"
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${JELLYFIN_PORT:-8096}:8096"
+      # Uncomment for LAN auto-discovery (needs BIND_ADDRESS=0.0.0.0)
+      # - "7359:7359/udp"
+      # - "1900:1900/udp"
+    environment:
+      TZ: ${TZ:-America/Halifax}
+      JELLYFIN_PublishedServerUrl: ${JELLYFIN_PUBLISHED_URL:-}
+      # Keep settings (Config/) separate from the database & metadata (Storage/)
+      JELLYFIN_CONFIG_DIR: /jellyfin-config
+      JELLYFIN_DATA_DIR: /config
+      JELLYFIN_CACHE_DIR: /cache
+    volumes:
+      - ${LYDSRV:-/var/lydsrv}/Config/jellyfin:/jellyfin-config:Z
+      - ${LYDSRV:-/var/lydsrv}/Storage/jellyfin/data:/config:Z
+      - ${LYDSRV:-/var/lydsrv}/Storage/jellyfin/cache:/cache:Z
+      - ${MEDIA_DIR:-/var/lydsrv/Media}:/media:ro,z
+    # Hardware transcoding (Intel QSV/VAAPI): uncomment, and make sure lydia is in the render group
+    # devices:
+    #   - /dev/dri:/dev/dri
+    # group_add:
+    #   - keep-groups

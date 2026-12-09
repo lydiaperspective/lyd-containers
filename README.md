@@ -1,0 +1,41 @@
+# lyd-containers
+
+Compose files, `.env` templates and configs for the lyd-opti server (rootless podman, `podman-compose`).
+The repo mirrors the server's standard folder layout under `/var/lydsrv`:
+
+| Folder    | Purpose                                            |
+|-----------|----------------------------------------------------|
+| `Pods/`   | compose files only (`Pods/<service>/compose.yml`)  |
+| `Config/` | container config files (`Config/<service>/...`)    |
+| `Storage/`| persistent data & databases (`Storage/<service>/<name>`) |
+| `Media/`, `Pictures/`, `Backups/`, `System/` | libraries, photo uploads, dumps, host config |
+
+Only `Pods/` and `Config/` live in this repo; `Storage/` etc. are created on the server by `scripts/init-dirs.sh`.
+
+## Services
+
+| Service | Folder | Default port (localhost) | Notes |
+|---|---|---|---|
+| Audiobookshelf | `Pods/audiobookshelf` | 13378 | runs as uid 999 / gid 1000 (keep-id) |
+| Nextcloud | `Pods/nextcloud` | 8080 | Postgres + Redis + cron, 25G uploads |
+| Jellyfin | `Pods/jellyfin` | 8096 | Media mounted read-only |
+| Notesnook | `Pods/notesnook` | 5264 8264 7264 6264 9000 | Mongo + Silo (S3) + sync/identity/SSE/monograph |
+| Immich | `Pods/immich` | 2283 | Postgres (vectorchord) + ML + Valkey |
+
+## Setup
+
+```bash
+git clone https://github.com/lydiaperspective/lyd-containers && cd lyd-containers
+scripts/init-dirs.sh              # or: scripts/init-dirs.sh immich jellyfin
+$EDITOR /var/lydsrv/Pods/<service>/.env
+cd /var/lydsrv/Pods/<service> && podman-compose up -d
+```
+
+`init-dirs.sh` never overwrites existing compose files, `.env` files or configs.
+
+## Conventions
+
+- Ports bind to `127.0.0.1` by default (`BIND_ADDRESS`) so Tailscale serve can own the tailnet-facing ports. Set `0.0.0.0` for LAN access.
+- Bind mounts use `:Z` (private) or `:z` (shared, e.g. Media) for SELinux on Fedora Atomic.
+- Services that read your media (Jellyfin, Audiobookshelf) use `userns_mode: keep-id` + `user: 999:1000` so no folder permissions need changing. Databases/apps that start as root inside the container (Postgres, Mongo, Nextcloud, Immich) end up owned by a sub-uid on the host - that's normal for rootless podman.
+- Real `.env` files are git-ignored; only `.env.example` is committed.
