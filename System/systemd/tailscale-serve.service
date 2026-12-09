@@ -1,0 +1,16 @@
+# -> /etc/systemd/system/tailscale-serve.service
+# Applies System/tailscale-serve.sh at boot (all services listed in its ENTRIES table).
+[Unit]
+Description=Tailscale serve for lydsrv services
+After=tailscaled.service network-online.target
+Wants=network-online.target
+Requires=tailscaled.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/var/lydsrv/System/tailscale-serve.sh up
+ExecStop=/var/lydsrv/System/tailscale-serve.sh down
+
+[Install]
+WantedBy=multi-user.target
