@@ -7,10 +7,10 @@ server:
       config:
         defaultEnabled: true
 auth:
-  adminUsername: lydia
   methods:
     password:
       enabled: true
-      minLength: 10
+      adminUsername: lydia
+      minLength: 10   # FILEBROWSER_ADMIN_PASSWORD in .env must be at least this long
 frontend:
   name: "lyd-opti files"

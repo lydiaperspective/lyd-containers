@@ -14,6 +14,9 @@ services:
     # Don't relabel /var/lydsrv (:Z would break SELinux labels of every other container's data)
     security_opt:
       - label=disable
+    # Non-root can't bind port 80 by default; allow it inside the container's own network namespace only
+    sysctls:
+      - net.ipv4.ip_unprivileged_port_start=0
     ports:
       - "${BIND_ADDRESS:-127.0.0.1}:${FILEBROWSER_PORT:-8090}:80"
     environment:
