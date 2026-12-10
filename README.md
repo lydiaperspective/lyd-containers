@@ -20,7 +20,7 @@ Only `Pods/` and `Config/` live in this repo; `Storage/` etc. are created on the
 | Nextcloud | `Pods/nextcloud` | 8080 | Postgres + Redis + cron, 25G uploads |
 | Jellyfin | `Pods/jellyfin` | 8096 | Media mounted read-only |
 | Notesnook | `Pods/notesnook` | 5264 8264 7264 6264 9000 | Mongo + Silo (S3) + sync/identity/SSE/monograph |
-| FileBrowser Quantum | `Pods/filebrowser` | 8090 | whole `/var/lydsrv` tree as lydia; sources in `Config/filebrowser/config.yaml` |
+| FileBrowser Quantum | `Pods/filebrowser` | 8090 | `/var/lydsrv` as one source, running as lydia |
 | Immich | `Pods/immich` | 2283 | Postgres (vectorchord) + ML + Valkey |
 
 ## Setup

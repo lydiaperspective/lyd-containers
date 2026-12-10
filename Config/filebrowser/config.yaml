@@ -1,37 +1,12 @@
 # -> /var/lydsrv/Config/filebrowser/config.yaml  (mounted at /home/filebrowser/data/config.yaml)
-# The whole /var/lydsrv tree is mounted at /srv; each source below is one top-level folder.
-# Add/remove sources freely, then: podman-compose restart
+# /var/lydsrv on the host is mounted at /srv in the container, shown as one source.
 server:
   port: 80
   sources:
-    - path: "/srv/Pods"
-      name: "Pods"
+    - path: "/srv"
+      name: "lydsrv"
       config:
         defaultEnabled: true
-    - path: "/srv/Config"
-      name: "Config"
-      config:
-        defaultEnabled: true
-    - path: "/srv/Media"
-      name: "Media"
-      config:
-        defaultEnabled: true
-    - path: "/srv/Pictures"
-      name: "Pictures"
-      config:
-        defaultEnabled: true
-    - path: "/srv/Backups"
-      name: "Backups"
-      config:
-        defaultEnabled: true
-    - path: "/srv/System"
-      name: "System"
-      config:
-        defaultEnabled: true
-    - path: "/srv/Storage"
-      name: "Storage"
-      config:
-        defaultEnabled: false   # databases live here - enable per-user in the UI if you really want it
 auth:
   adminUsername: lydia
   methods:
