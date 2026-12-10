@@ -19,6 +19,10 @@ services:
     environment:
       TZ: ${TZ:-America/Halifax}
       FILEBROWSER_ADMIN_PASSWORD: ${FILEBROWSER_ADMIN_PASSWORD}
+      # Explicit paths - without FILEBROWSER_CONFIG it ignores the mounted config.yaml
+      # and fails with "Sources ... failed on the 'required' tag"
+      FILEBROWSER_CONFIG: /home/filebrowser/data/config.yaml
+      FILEBROWSER_DATABASE_PATH: /home/filebrowser/data/database.sqlite
     volumes:
       # Settings (single file, must exist before first start - init-dirs.sh creates it)
       - ${LYDSRV:-/var/lydsrv}/Config/filebrowser/config.yaml:/home/filebrowser/data/config.yaml
