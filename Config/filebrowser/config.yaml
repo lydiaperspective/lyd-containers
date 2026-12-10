@@ -1,5 +1,7 @@
 # -> /var/lydsrv/Config/filebrowser/config.yaml  (mounted at /home/filebrowser/data/config.yaml)
 # /var/lydsrv on the host is mounted at /srv in the container, shown as one source.
+http:
+  port: 8080   # unprivileged port; compose maps host 8090 -> 8080
 server:
   sources:
     - path: "/srv"
