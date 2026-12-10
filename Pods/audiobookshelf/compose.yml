@@ -7,10 +7,10 @@ services:
     image: ghcr.io/advplyr/audiobookshelf:latest
     container_name: audiobookshelf
     restart: unless-stopped
-    # Run as lydia (uid 999 / gid 1000 samba) so the media library is readable/writable
-    # without touching folder permissions. keep-id maps host uid 999 -> container uid 999.
+    # Run as lydia (uid 1000 / gid 1000) so the media library is readable/writable
+    # without touching folder permissions. keep-id maps host uid 1000 -> container uid 1000.
     userns_mode: keep-id
-    user: "${PUID:-999}:${PGID:-1000}"
+    user: "${PUID:-1000}:${PGID:-1000}"
     ports:
       - "${BIND_ADDRESS:-127.0.0.1}:${ABS_PORT:-13378}:80"
     environment:

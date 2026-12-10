@@ -16,10 +16,11 @@ Only `Pods/` and `Config/` live in this repo; `Storage/` etc. are created on the
 
 | Service | Folder | Default port (localhost) | Notes |
 |---|---|---|---|
-| Audiobookshelf | `Pods/audiobookshelf` | 13378 | runs as uid 999 / gid 1000 (keep-id) |
+| Audiobookshelf | `Pods/audiobookshelf` | 13378 | runs as uid 1000 / gid 1000 (keep-id) |
 | Nextcloud | `Pods/nextcloud` | 8080 | Postgres + Redis + cron, 25G uploads |
 | Jellyfin | `Pods/jellyfin` | 8096 | Media mounted read-only |
 | Notesnook | `Pods/notesnook` | 5264 8264 7264 6264 9000 | Mongo + Silo (S3) + sync/identity/SSE/monograph |
+| FileBrowser Quantum | `Pods/filebrowser` | 8090 | whole `/var/lydsrv` tree as lydia; sources in `Config/filebrowser/config.yaml` |
 | Immich | `Pods/immich` | 2283 | Postgres (vectorchord) + ML + Valkey |
 
 ## Setup
@@ -37,5 +38,5 @@ cd /var/lydsrv/Pods/<service> && podman-compose up -d
 
 - Ports bind to `127.0.0.1` by default (`BIND_ADDRESS`) so Tailscale serve can own the tailnet-facing ports. Set `0.0.0.0` for LAN access.
 - Bind mounts use `:Z` (private) or `:z` (shared, e.g. Media) for SELinux on Fedora Atomic.
-- Services that read your media (Jellyfin, Audiobookshelf) use `userns_mode: keep-id` + `user: 999:1000` so no folder permissions need changing. Databases/apps that start as root inside the container (Postgres, Mongo, Nextcloud, Immich) end up owned by a sub-uid on the host - that's normal for rootless podman.
+- Services that read your media (Jellyfin, Audiobookshelf) use `userns_mode: keep-id` + `user: 1000:1000` so no folder permissions need changing. Databases/apps that start as root inside the container (Postgres, Mongo, Nextcloud, Immich) end up owned by a sub-uid on the host - that's normal for rootless podman.
 - Real `.env` files are git-ignored; only `.env.example` is committed.

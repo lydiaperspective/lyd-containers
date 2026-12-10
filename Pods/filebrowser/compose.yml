@@ -1,0 +1,28 @@
+# FileBrowser Quantum - web file manager over /var/lydsrv (edit compose files, big uploads/downloads)
+# Runs as lydia, so it can read/write everything lydia can, with no permission changes on any folder.
+# Run from /var/lydsrv/Pods/filebrowser:  podman-compose up -d
+name: filebrowser
+
+services:
+  filebrowser:
+    image: docker.io/gtstef/filebrowser:${FILEBROWSER_VERSION:-stable}
+    container_name: filebrowser
+    restart: unless-stopped
+    # keep-id: host uid 1000 (lydia) == container uid 1000, so files stay owned by lydia
+    userns_mode: keep-id
+    user: "${PUID:-1000}:${PGID:-1000}"
+    # Don't relabel /var/lydsrv (:Z would break SELinux labels of every other container's data)
+    security_opt:
+      - label=disable
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${FILEBROWSER_PORT:-8090}:80"
+    environment:
+      TZ: ${TZ:-America/Halifax}
+      FILEBROWSER_ADMIN_PASSWORD: ${FILEBROWSER_ADMIN_PASSWORD}
+    volumes:
+      # Settings (single file, must exist before first start - init-dirs.sh creates it)
+      - ${LYDSRV:-/var/lydsrv}/Config/filebrowser/config.yaml:/home/filebrowser/data/config.yaml
+      # Database + cache (lives next to the config)
+      - ${LYDSRV:-/var/lydsrv}/Storage/filebrowser/data:/home/filebrowser/data
+      # The whole server tree
+      - ${LYDSRV:-/var/lydsrv}:/srv
