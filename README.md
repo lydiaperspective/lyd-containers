@@ -21,6 +21,7 @@ Only `Pods/` and `Config/` live in this repo; `Storage/` etc. are created on the
 | Jellyfin | `Pods/jellyfin` | 8096 | Media mounted read-only |
 | Notesnook | `Pods/notesnook` | 5264 8264 7264 6264 9000 | Mongo + Silo (S3) + sync/identity/SSE/monograph |
 | FileBrowser Quantum | `Pods/filebrowser` | 8090 | `/var/lydsrv` as one source, running as lydia |
+| Reactive Resume | `Pods/reactive-resume` | 3000 | Postgres + Redis + SeaweedFS (S3); AI provider settings in `.env` |
 | Immich | `Pods/immich` | 2283 | Postgres (vectorchord) + ML + Valkey |
 
 ## Setup

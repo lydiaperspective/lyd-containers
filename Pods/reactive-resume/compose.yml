@@ -1,0 +1,127 @@
+# Reactive Resume - resume builder (app + Postgres + Redis + SeaweedFS S3 storage)
+# Adapted from the upstream compose.yml: official image instead of building, named volumes ->
+# /var/lydsrv/Storage/reactive-resume, secrets moved into .env, port bound to BIND_ADDRESS.
+# Run from /var/lydsrv/Pods/reactive-resume:  podman-compose up -d
+name: reactive_resume
+
+services:
+  postgres:
+    image: docker.io/library/postgres:18
+    container_name: rxresume_postgres
+    restart: unless-stopped
+    networks:
+      - data_network
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-resume}
+      POSTGRES_USER: ${POSTGRES_USER:-resume}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      # Postgres 18+ images keep their data dir under /var/lib/postgresql
+      - ${LYDSRV:-/var/lydsrv}/Storage/reactive-resume/postgres:/var/lib/postgresql:Z
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-resume} -d ${POSTGRES_DB:-resume}"]
+      start_period: 10s
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  redis:
+    image: docker.io/library/redis:7-alpine
+    container_name: rxresume_redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    networks:
+      - data_network
+    volumes:
+      - ${LYDSRV:-/var/lydsrv}/Storage/reactive-resume/redis:/data:Z
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      start_period: 5s
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  seaweedfs:
+    image: docker.io/chrislusf/seaweedfs:latest
+    container_name: rxresume_seaweedfs
+    restart: unless-stopped
+    command: server -s3 -filer -dir=/data -ip=0.0.0.0
+    networks:
+      - storage_network
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY}
+    volumes:
+      - ${LYDSRV:-/var/lydsrv}/Storage/reactive-resume/seaweedfs:/data:Z
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8888"]
+      start_period: 10s
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  seaweedfs_create_bucket:
+    image: docker.io/amazon/aws-cli:latest
+    restart: on-failure
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY}
+      AWS_DEFAULT_REGION: us-east-1
+    entrypoint: >
+      /bin/sh -c "
+        aws --endpoint-url http://seaweedfs:8333 s3api head-bucket --bucket reactive-resume 2>/dev/null ||
+        aws --endpoint-url http://seaweedfs:8333 s3 mb s3://reactive-resume
+      "
+    networks:
+      - storage_network
+    depends_on:
+      seaweedfs:
+        condition: service_healthy
+
+  reactive_resume:
+    image: ghcr.io/reactive-resume/reactive-resume:${RESUME_VERSION:-latest}
+    container_name: reactive_resume
+    restart: unless-stopped
+    networks:
+      - data_network
+      - storage_network
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${RESUME_PORT:-3000}:3000"
+    # Everything in .env (AI provider, SMTP, OAuth, feature flags...) is passed through;
+    # the values below override it so secrets are defined once.
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-resume}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-resume}
+      REDIS_URL: redis://redis:6379
+      S3_ENDPOINT: http://seaweedfs:8333
+      S3_BUCKET: reactive-resume
+      S3_REGION: us-east-1
+      S3_FORCE_PATH_STYLE: "true"
+    volumes:
+      - ${LYDSRV:-/var/lydsrv}/Storage/reactive-resume/data:/app/data:Z
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      seaweedfs:
+        condition: service_healthy
+      seaweedfs_create_bucket:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/health').then((r) => { if (!r.ok) process.exit(1); }).catch(() => process.exit(1));",
+        ]
+      start_period: 10s
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+networks:
+  data_network:
+  storage_network:

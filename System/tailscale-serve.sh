@@ -22,6 +22,7 @@ ENTRIES=(
   "svc    audiobookshelf  443    13378"
   "svc    cockpit         443    9090"
   "svc    files           443    8090"
+  "svc    resume          443    3000"
   # Notesnook clients use fixed ports on the node's own name
   "port   notesnook-api   5264   5264"
   "port   notesnook-auth  8264   8264"

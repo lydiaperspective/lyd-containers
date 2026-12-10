@@ -6,7 +6,7 @@ set -euo pipefail
 
 LYDSRV="${LYDSRV:-/var/lydsrv}"
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-ALL=(audiobookshelf nextcloud jellyfin notesnook immich filebrowser)
+ALL=(audiobookshelf nextcloud jellyfin notesnook immich filebrowser reactive-resume)
 SERVICES=("${@:-${ALL[@]}}")
 
 # Per-service data folders (relative to $LYDSRV)
@@ -16,6 +16,7 @@ declare -A DIRS=(
   [jellyfin]="Config/jellyfin Storage/jellyfin/data Storage/jellyfin/cache Media"
   [notesnook]="Storage/notesnook/db Storage/notesnook/s3 Storage/notesnook/themes Backups/notesnook"
   [filebrowser]="Config/filebrowser Storage/filebrowser/data Backups/filebrowser"
+  [reactive-resume]="Storage/reactive-resume/postgres Storage/reactive-resume/redis Storage/reactive-resume/seaweedfs Storage/reactive-resume/data Backups/reactive-resume"
   [immich]="Pictures/immich/library Storage/immich/postgres Storage/immich/model-cache Backups/immich"
 )
 
