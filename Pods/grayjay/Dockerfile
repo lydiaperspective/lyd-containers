@@ -26,7 +26,7 @@ RUN set -eux; \
     unzip -q /tmp/novnc.zip -d /opt; \
     mv /opt/noVNC-1.7.0 /opt/noVNC; \
     rm -f /tmp/novnc.zip; \
-    printf '%s\\n' \
+    printf '%s\n' \
       '<!DOCTYPE html>' \
       '<html><head><meta charset="UTF-8">' \
       '<meta http-equiv="refresh" content="0; url=/vnc.html?resize=remote">' \
