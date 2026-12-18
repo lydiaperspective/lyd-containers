@@ -15,11 +15,11 @@ SHELL ["/usr/bin/fakeroot", "--", "/bin/sh", "-c"]
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
       ca-certificates curl unzip \
-      libgtk-3-0 libnss3 libasound2t64 libnotify4 libsecret-1-0 \
+      libgtk-3-0t64 libnss3 libasound2t64 libnotify4 libsecret-1-0 \
       libayatana-appindicator3-1 \
       libx11-6 libxcomposite1 libxcursor1 libxdamage1 libxext6 \
       libxi6 libxrandr2 libxss1 libxtst6 libxfixes3 libxrender1 \
-      libdrm2 libgbm1 libxkbcommon0 libatspi2.0-0 \
+      libdrm2 libgbm1 libxkbcommon0 libatspi2.0-0t64 \
       libegl1 libgl1 libfontconfig1 libfreetype6 \
       libglib2.0-0t64 libdbus-1-3 libexpat1 libstdc++6 libgcc-s1 \
       libpango-1.0-0 libcairo2 libatk1.0-0t64 libatk-bridge2.0-0t64 \
