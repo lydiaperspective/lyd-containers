@@ -5,7 +5,7 @@ USER root
 
 RUN dnf install -y \
       ca-certificates curl unzip \
-      gtk3 nss alsa-lib libnotify libsecret \
+      gtk3 nss alsa-lib libnotify libsecret libappindicator-gtk3 \
       libX11 libXcomposite libXcursor libXdamage libXext libXi \
       libXrandr libXScrnSaver libXtst libdrm mesa-libgbm \
       cups-libs xdg-utils at-spi2-core libxkbcommon \
