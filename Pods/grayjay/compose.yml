@@ -1,0 +1,28 @@
+# Grayjay Desktop - persistent browser-accessible KDE desktop
+# Run from /var/lydsrv/Pods/grayjay: podman-compose up -d --build
+name: grayjay
+
+services:
+  grayjay:
+    image: localhost/lyd-grayjay:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        GRAYJAY_VERSION: ${GRAYJAY_VERSION:-25}
+    container_name: grayjay
+    restart: unless-stopped
+    shm_size: "1gb"
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${WEBTOP_PORT:-3000}:3000"
+      # Optional direct HTTPS Webtop endpoint:
+      # - "${BIND_ADDRESS:-127.0.0.1}:3001:3001"
+    environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-America/Halifax}
+      TITLE: Grayjay
+    volumes:
+      # Webtop home directory: Grayjay profile, sign-ins, cookies, plugins,
+      # subscriptions, settings and downloaded content persist here.
+      - ${LYDSRV:-/var/lydsrv}/Storage/grayjay/config:/config:Z
