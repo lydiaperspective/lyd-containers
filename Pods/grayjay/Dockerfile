@@ -27,7 +27,7 @@ RUN set -eux; \
 RUN cat > /usr/local/bin/grayjay <<'EOF'
 #!/usr/bin/env bash
 cd /opt/grayjay
-exec ./Grayjay --no-sandbox --disable-dev-shm-usage "$@"
+exec ./Grayjay --no-sandbox --disable-dev-shm-usage --fullscreen "$@"
 EOF
 RUN chmod 0755 /usr/local/bin/grayjay
 
