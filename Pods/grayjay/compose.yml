@@ -16,6 +16,8 @@ services:
     ports:
       # Selkies listens on 3000 internally; expose only on loopback for Tailscale Serve.
       - "${BIND_ADDRESS:-127.0.0.1}:${KIOSK_HTTP_PORT:-4000}:3000"
+      # Grayjay direct device sync (TCP). Relay sync is outbound and needs no published port.
+      - "${SYNC_BIND_ADDRESS:-0.0.0.0}:${SYNC_PORT:-12315}:12315/tcp"
     environment:
       PUID: ${PUID:-1000}
       PGID: ${PGID:-1000}
