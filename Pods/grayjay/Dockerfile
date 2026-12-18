@@ -26,14 +26,14 @@ RUN set -eux; \
     unzip -q /tmp/novnc.zip -d /opt; \
     mv /opt/noVNC-1.7.0 /opt/noVNC; \
     rm -f /tmp/novnc.zip; \
-    printf '%s\\n' \
+    printf '%s\n' \
       '<!DOCTYPE html>' \
       '<html><head><meta charset="UTF-8">' \
       '<meta http-equiv="refresh" content="0; url=/vnc.html?resize=remote">' \
       '<script>window.location.replace("/vnc.html?resize=remote");</script>' \
       '</head><body>Opening Grayjay...</body></html>' \
       > /opt/noVNC/index.html; \
-    printf '%s\\n' '{' '  "resize": "remote"' '}' \
+    printf '%s\n' '{' '  "resize": "remote"' '}' \
       > /opt/noVNC/mandatory.json
 
 # Fetch the official Linux x64 desktop release.
