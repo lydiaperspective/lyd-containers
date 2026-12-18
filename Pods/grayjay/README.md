@@ -54,3 +54,27 @@ Grayjay writes a launch marker, logs and its CEF cache beside its executable und
 ## Base image
 
 The default base is `ghcr.io/linuxserver/baseimage-selkies:arch`. The base-image tag is configurable through `.env`. LinuxServer maintains separate distro tags rather than a floating `latest` tag; review upstream changes before intentionally updating the base.
+
+## Permission Issues Fix:
+From within the compose folder:
+
+```sh
+podman exec --user 0:0 grayjay chown -R 1000:1000 /opt/grayjay
+```
+
+```sh
+podman exec --user 1000:1000 grayjay python3 -c '
+import json, os
+env = os.environ.copy()
+env.update(json.load(open("/config/.XDG/selkies-session-env.json")))
+os.execvpe("timeout", [
+    "timeout", "20s",
+    "/opt/grayjay/Grayjay",
+    "--no-sandbox",
+    "--disable-dev-shm-usage",
+    "--fullscreen"
+], env)
+'
+```
+
+The WEBUI should now show GrayJay.
