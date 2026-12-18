@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Grayjay
+Comment=Follow creators, not platforms
+Exec=/usr/local/bin/grayjay
+Terminal=false
+X-GNOME-Autostart-enabled=true
