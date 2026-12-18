@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Creates the /var/lydsrv folder tree for the services in this repo and installs
-# compose files, .env templates and configs. Never overwrites an existing file.
+# compose files, Dockerfiles, .env templates and configs. Never overwrites existing files.
 # Usage: scripts/init-dirs.sh [service ...]     (default: all)
 set -euo pipefail
 
 LYDSRV="${LYDSRV:-/var/lydsrv}"
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-ALL=(audiobookshelf nextcloud jellyfin notesnook immich filebrowser reactive-resume)
+ALL=(audiobookshelf nextcloud jellyfin notesnook immich filebrowser reactive-resume grayjay)
 SERVICES=("${@:-${ALL[@]}}")
 
 # Per-service data folders (relative to $LYDSRV)
@@ -18,6 +18,7 @@ declare -A DIRS=(
   [filebrowser]="Config/filebrowser Storage/filebrowser/data Backups/filebrowser"
   [reactive-resume]="Storage/reactive-resume/postgres Storage/reactive-resume/redis Storage/reactive-resume/seaweedfs Storage/reactive-resume/data Backups/reactive-resume"
   [immich]="Pictures/immich/library Storage/immich/postgres Storage/immich/model-cache Backups/immich"
+  [grayjay]="Storage/grayjay/config"
 )
 
 for svc in "${SERVICES[@]}"; do
@@ -25,8 +26,10 @@ for svc in "${SERVICES[@]}"; do
   echo "==> $svc"
   for d in ${DIRS[$svc]}; do mkdir -p "$LYDSRV/$d"; done
   mkdir -p "$LYDSRV/Pods/$svc"
-  for f in compose.yml .env.example; do
-    [[ -e "$LYDSRV/Pods/$svc/$f" ]] || cp "$REPO/Pods/$svc/$f" "$LYDSRV/Pods/$svc/$f"
+  for f in compose.yml .env.example Dockerfile grayjay.desktop; do
+    if [[ -f "$REPO/Pods/$svc/$f" && ! -e "$LYDSRV/Pods/$svc/$f" ]]; then
+      cp "$REPO/Pods/$svc/$f" "$LYDSRV/Pods/$svc/$f"
+    fi
   done
   [[ -f "$LYDSRV/Pods/$svc/.env" ]] || { cp "$REPO/Pods/$svc/.env.example" "$LYDSRV/Pods/$svc/.env"; chmod 600 "$LYDSRV/Pods/$svc/.env"; echo "    created .env - edit it before 'up'"; }
   if [[ -d "$REPO/Config/$svc" ]]; then
