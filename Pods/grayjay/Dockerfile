@@ -1,8 +1,5 @@
 # Grayjay Desktop in a persistent, browser-accessible KDE desktop.
-# Update GRAYJAY_VERSION in .env when a new desktop release is available.
 FROM lscr.io/linuxserver/webtop:fedora-kde
-
-ARG GRAYJAY_VERSION=25
 
 USER root
 
@@ -14,13 +11,16 @@ RUN dnf install -y \
       cups-libs xdg-utils at-spi2-core libxkbcommon \
     && dnf clean all
 
+# Use the official Linux x64 download link, which redirects to the current release.
 RUN set -eux; \
     mkdir -p /opt/grayjay /tmp/grayjay; \
     curl --fail --location --retry 3 \
-      "https://updater.grayjay.app/Apps/Grayjay.Desktop/${GRAYJAY_VERSION}/Grayjay.Desktop-linux-x64-v${GRAYJAY_VERSION}.zip" \
+      "https://updater.grayjay.app/Apps/Grayjay.Desktop/Grayjay.Desktop-linux-x64.zip" \
       --output /tmp/grayjay.zip; \
     unzip -q /tmp/grayjay.zip -d /tmp/grayjay; \
-    cp -a "/tmp/grayjay/Grayjay.Desktop-linux-x64-v${GRAYJAY_VERSION}/." /opt/grayjay/; \
+    APP_DIR="$(find /tmp/grayjay -mindepth 1 -maxdepth 1 -type d -print -quit)"; \
+    test -n "$APP_DIR"; \
+    cp -a "$APP_DIR/." /opt/grayjay/; \
     chmod +x /opt/grayjay/Grayjay; \
     rm -rf /tmp/grayjay /tmp/grayjay.zip
 
