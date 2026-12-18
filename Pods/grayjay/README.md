@@ -12,7 +12,7 @@ Grayjay runs as a single application in a headless Wayland session and is stream
    podman compose up -d --build
    ```
 
-4. Open `http://127.0.0.1:3000` locally, or keep using the existing Tailscale Serve service that proxies to `http://127.0.0.1:3000`.
+4. Open `http://127.0.0.1:4000` locally, or keep using the existing Tailscale Serve service that proxies to `http://127.0.0.1:4000`.
 5. Sign in with the Selkies username and password configured in `.env`.
 
 The container listens on port 8080 internally and is bound to host loopback port 3000 by default. HTTPS is terminated by Tailscale Serve; Selkies basic authentication remains enabled as an additional access layer.
