@@ -1,6 +1,6 @@
 # Grayjay Desktop in a persistent, browser-accessible KDE desktop.
-# Update GRAYJAY_VERSION in .env.example / .env when a new desktop release is available.
-FROM ghcr.io/linuxserver/webtop:fedora-kde
+# Update GRAYJAY_VERSION in .env when a new desktop release is available.
+FROM lscr.io/linuxserver/webtop:fedora-kde
 
 ARG GRAYJAY_VERSION=25
 
@@ -31,7 +31,6 @@ exec ./Grayjay --no-sandbox --disable-dev-shm-usage "$@"
 EOF
 RUN chmod 0755 /usr/local/bin/grayjay
 
-# Start Grayjay automatically when the Webtop desktop session starts.
 RUN mkdir -p /etc/xdg/autostart
 COPY grayjay.desktop /etc/xdg/autostart/grayjay.desktop
 
