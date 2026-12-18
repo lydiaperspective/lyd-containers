@@ -1,42 +1,39 @@
-# Minimal Arch Linux kiosk for Grayjay Desktop.
-# No KDE, Webtop, full desktop session, or browser-based desktop environment.
-FROM archlinux:latest
+# Grayjay Desktop streamed directly to the browser by Selkies.
+# Selkies owns the display, Wayland compositor, input and streaming stack.
+ARG SELKIES_VERSION=2.3.0
+ARG DISTRIB_FLAVOR=debiantrixie
+FROM ghcr.io/selkies-project/selkies/base:${SELKIES_VERSION}-${DISTRIB_FLAVOR}
 
-ENV DISPLAY=:0 \
-    HOME=/config \
-    XDG_RUNTIME_DIR=/tmp/runtime-grayjay
+USER 0
+SHELL ["/bin/sh", "-c"]
+RUN selkies-privileged-files release
 
-RUN pacman -Syu --noconfirm archlinux-keyring && \
-    pacman -S --noconfirm --needed \
-      ca-certificates curl unzip python-pip \
-      tigervnc openbox \
-      dbus gtk3 nss alsa-lib libnotify libsecret libappindicator-gtk3 \
-      libx11 libxcomposite libxcursor libxdamage libxext libxi \
-      libxrandr libxss libxtst libdrm mesa \
-      cups xdg-utils at-spi2-core libxkbcommon ttf-liberation && \
-    python -m pip install --no-cache-dir --break-system-packages websockify && \
-    pacman -Scc --noconfirm
+# The Selkies base image is intentionally rootless. Use its documented
+# fakeroot package-install bracket so Debian can update setuid package files.
+USER 1000
+SHELL ["/usr/bin/fakeroot", "--", "/bin/sh", "-c"]
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+      ca-certificates curl unzip xdg-utils fonts-liberation at-spi2-core \
+      libgtk-3-0t64 libnss3 libasound2t64 libnotify4 libsecret-1-0 \
+      libayatana-appindicator3-1 \
+      libx11-6 libxcomposite1 libxcursor1 libxdamage1 libxext6 \
+      libxi6 libxrandr2 libxss1 libxtst6 libxfixes3 libxrender1 \
+      libdrm2 libgbm1 libxkbcommon0 libatspi2.0-0t64 \
+      libegl1 libgl1 libfontconfig1 libfreetype6 \
+      libglib2.0-0t64 libdbus-1-3 libexpat1 libstdc++6 libgcc-s1 \
+      libpango-1.0-0 libcairo2 libatk1.0-0t64 libatk-bridge2.0-0t64 \
+      libcups2t64 && \
+    rm -rf /var/lib/apt/lists/*
 
-# noVNC is distributed upstream as a static web client; websockify is installed
-# from PyPI because neither component is packaged in the official Arch repos.
-RUN set -eux; \
-    curl --fail --location --retry 3 \
-      "https://github.com/novnc/noVNC/archive/refs/tags/v1.7.0.zip" \
-      --output /tmp/novnc.zip; \
-    unzip -q /tmp/novnc.zip -d /opt; \
-    mv /opt/noVNC-1.7.0 /opt/noVNC; \
-    rm -f /tmp/novnc.zip; \
-    printf '%s\n' \
-      '<!DOCTYPE html>' \
-      '<html><head><meta charset="UTF-8">' \
-      '<meta http-equiv="refresh" content="0; url=/vnc.html?resize=remote">' \
-      '<script>window.location.replace("/vnc.html?resize=remote");</script>' \
-      '</head><body>Opening Grayjay...</body></html>' \
-      > /opt/noVNC/index.html; \
-    printf '%s\n' '{' '  "resize": "remote"' '}' \
-      > /opt/noVNC/mandatory.json
+USER 0
+SHELL ["/bin/sh", "-c"]
+RUN selkies-privileged-files restore
 
-# Fetch the official Linux x64 desktop release.
+USER 1000
+SHELL ["/bin/sh", "-c"]
+
+# Fetch the official Grayjay Linux x64 desktop release.
 RUN set -eux; \
     mkdir -p /opt/grayjay /tmp/grayjay; \
     curl --fail --location --retry 3 \
@@ -49,8 +46,24 @@ RUN set -eux; \
     chmod +x /opt/grayjay/Grayjay; \
     rm -rf /tmp/grayjay /tmp/grayjay.zip
 
-COPY grayjay-kiosk.sh /usr/local/bin/grayjay-kiosk
-RUN chmod 0755 /usr/local/bin/grayjay-kiosk
+# Selkies uses the backend-specific autostart path. Install both so the same
+# image works if its backend chooses Wayland/labwc or X11/Openbox.
+COPY --chown=1000:1000 grayjay-autostart.sh /etc/xdg/openbox/autostart
+COPY --chown=1000:1000 grayjay-autostart.sh /etc/xdg/labwc/autostart
+RUN chmod 0755 /etc/xdg/openbox/autostart /etc/xdg/labwc/autostart
 
-EXPOSE 3000
-ENTRYPOINT ["/usr/local/bin/grayjay-kiosk"]
+ENV HOME=/config \
+    XDG_CONFIG_HOME=/config/.config \
+    XDG_DATA_HOME=/config/.local/share \
+    XDG_CACHE_HOME=/config/.cache \
+    SELKIES_PORT=8080 \
+    SELKIES_WAYLAND=true \
+    SELKIES_WM=true \
+    SELKIES_DESKTOP=false|locked \
+    SELKIES_WM_MAXIMIZE=locked \
+    SELKIES_APP_RESTART=true \
+    SELKIES_ENABLE_HTTPS=false \
+    SELKIES_QUARANTINE_XDG=off
+
+EXPOSE 8080
+WORKDIR /config
