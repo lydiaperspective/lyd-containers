@@ -1,2 +1,16 @@
 #!/bin/bash
-exec /opt/grayjay/Grayjay --no-sandbox --disable-dev-shm-usage --fullscreen
+# Selkies' window-manager environment may not contain the final Xwayland
+# DISPLAY or the session D-Bus/Wayland variables. Rehydrate its authoritative
+# environment before starting Grayjay's CEF process.
+exec python3 -c '
+import json
+import os
+
+with open("/config/.XDG/selkies-session-env.json", encoding="utf-8") as session_file:
+    env = os.environ.copy()
+    env.update(json.load(session_file))
+
+app = "/opt/grayjay/Grayjay"
+os.chdir("/opt/grayjay")
+os.execvpe(app, [app, "--no-sandbox", "--disable-dev-shm-usage", "--fullscreen"], env)
+'
