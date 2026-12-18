@@ -9,6 +9,11 @@ services:
       context: .
       dockerfile: Dockerfile
     container_name: grayjay
+    # LinuxServer s6 must initialize as container root; rootless Podman
+    # keeps that root inside the user namespace, not host root. Map host
+    # lydia (1000:1000) to the same IDs so PUID/PGID-owned files stay usable.
+    user: "0:0"
+    userns_mode: "keep-id:uid=1000,gid=1000"
     restart: unless-stopped
     shm_size: "1gb"
     ports:
