@@ -8,8 +8,6 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-      args:
-        GRAYJAY_VERSION: ${GRAYJAY_VERSION:-25}
     container_name: grayjay
     restart: unless-stopped
     shm_size: "1gb"
