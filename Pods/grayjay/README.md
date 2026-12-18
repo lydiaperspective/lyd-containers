@@ -7,16 +7,28 @@ Grayjay runs as a single application in a headless Wayland session and is stream
 1. Copy `.env.example` to `.env`.
 2. Set `PASSWORD` in `.env` to a unique, strong password. `CUSTOM_USER` defaults to `grayjay`.
 3. Ensure `PUID` and `PGID` match the host account that owns `/var/lydsrv`.
-4. Start the container from this directory:
+4. Review `SYNC_BIND_ADDRESS` and the host firewall rules (see **Device sync networking** below).
+5. Start the container from this directory:
 
    ```sh
    podman compose up -d --build
    ```
 
-5. Open `http://127.0.0.1:4000` locally, or use the existing Tailscale Serve hostname that proxies to `http://127.0.0.1:4000`.
-6. Sign in with the Selkies username and password configured in `.env`.
+6. Open `http://127.0.0.1:4000` locally, or use the existing Tailscale Serve hostname that proxies to `http://127.0.0.1:4000`.
+7. Sign in with the Selkies username and password configured in `.env`.
 
 The container listens on port 3000 internally and is bound to host loopback port 4000 by default. Selkies also exposes an internal HTTPS listener on 3001, but this deployment uses HTTP behind Tailscale Serve, so no second host port is required.
+
+## Device sync networking
+
+Grayjay uses two paths for device synchronization:
+
+- **Relay:** the app makes an outbound TCP connection to `relay.grayjay.app:9000`. No inbound port or router port-forward is needed for relay sync. The relay connection and relay pairing/connection options must be enabled in Grayjay's sync settings on both devices.
+- **Direct:** Grayjay listens for peer connections on TCP `12315`. Compose publishes this as host TCP port `12315` (configurable with `SYNC_PORT`) so peers can reach the container through the host. The default bind address is `0.0.0.0`; restrict access with the host firewall to trusted LAN devices and/or `tailscale0`. Do not expose this port to the public internet or add a router port-forward.
+
+The direct port mapping makes the listener reachable through the host, but whether a particular pairing uses direct mode depends on the addresses Grayjay advertises and the route available between the devices. Relay sync remains the reliable option for devices on different networks. Tailscale Serve is an HTTP reverse proxy and does not proxy this raw TCP sync port; a tailnet device must connect to the host's Tailscale address on TCP `12315` for direct sync.
+
+If you only want relay sync, you can set `SYNC_BIND_ADDRESS=127.0.0.1` or remove the direct-sync publication; outbound relay connectivity will still work.
 
 ## Updating an existing deployment
 
@@ -41,4 +53,4 @@ Grayjay writes a launch marker, logs and its CEF cache beside its executable und
 
 ## Base image
 
-The default base is `ghcr.io/linuxserver/baseimage-selkies:arch`. The base-image tag is configurable through `SELKIES_BASE_IMAGE` in `.env`. LinuxServer maintains separate distro tags rather than a floating `latest` tag; review upstream changes before intentionally updating the base.
+The default base is `ghcr.io/linuxserver/baseimage-selkies:arch`. The base-image tag is configurable through `.env`. LinuxServer maintains separate distro tags rather than a floating `latest` tag; review upstream changes before intentionally updating the base.
