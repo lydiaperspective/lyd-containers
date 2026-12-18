@@ -1,17 +1,22 @@
-# Grayjay Desktop in a persistent, browser-accessible KDE desktop.
-FROM lscr.io/linuxserver/webtop:fedora-kde
+# Minimal Arch Linux kiosk for Grayjay Desktop.
+# No KDE, Webtop, full desktop session, or browser-based desktop environment.
+FROM archlinux:latest
 
-USER root
+ENV DISPLAY=:0 \
+    HOME=/config \
+    XDG_RUNTIME_DIR=/tmp/runtime-grayjay
 
-RUN dnf install -y \
+RUN pacman -Syu --noconfirm archlinux-keyring && \
+    pacman -S --noconfirm --needed \
       ca-certificates curl unzip \
-      gtk3 nss alsa-lib libnotify libsecret libappindicator-gtk3 \
-      libX11 libXcomposite libXcursor libXdamage libXext libXi \
-      libXrandr libXScrnSaver libXtst libdrm mesa-libgbm \
-      cups-libs xdg-utils at-spi2-core libxkbcommon \
-    && dnf clean all
+      xorg-server-xvfb openbox x11vnc novnc websockify \
+      dbus gtk3 nss alsa-lib libnotify libsecret libappindicator-gtk3 \
+      libx11 libxcomposite libxcursor libxdamage libxext libxi \
+      libxrandr libxscrnsaver libxtst libdrm mesa libgbm \
+      cups xdg-utils at-spi2-core libxkbcommon ttf-liberation && \
+    pacman -Scc --noconfirm
 
-# Use the official Linux x64 download link, which redirects to the current release.
+# Fetch the official Linux x64 desktop release.
 RUN set -eux; \
     mkdir -p /opt/grayjay /tmp/grayjay; \
     curl --fail --location --retry 3 \
@@ -24,14 +29,8 @@ RUN set -eux; \
     chmod +x /opt/grayjay/Grayjay; \
     rm -rf /tmp/grayjay /tmp/grayjay.zip
 
-RUN cat > /usr/local/bin/grayjay <<'EOF'
-#!/usr/bin/env bash
-cd /opt/grayjay
-exec ./Grayjay --no-sandbox --disable-dev-shm-usage --fullscreen "$@"
-EOF
-RUN chmod 0755 /usr/local/bin/grayjay
+COPY grayjay-kiosk.sh /usr/local/bin/grayjay-kiosk
+RUN chmod 0755 /usr/local/bin/grayjay-kiosk
 
-RUN mkdir -p /etc/xdg/autostart
-COPY grayjay.desktop /etc/xdg/autostart/grayjay.desktop
-
-ENV HOME=/config
+EXPOSE 3000
+ENTRYPOINT ["/usr/local/bin/grayjay-kiosk"]
