@@ -28,7 +28,10 @@ RUN set -eux; \
     test -n "$APP_DIR"; \
     cp -a "$APP_DIR/." /opt/grayjay/; \
     test -x /opt/grayjay/Grayjay || chmod 0755 /opt/grayjay/Grayjay; \
-    chmod -R a+rX /opt/grayjay; \
+    # Grayjay writes its launch marker, logs and CEF cache beside the executable. \
+    # PUID/PGID are selected at runtime, so keep this app-private directory writable \
+    # regardless of the runtime UID configured by LinuxServer. \
+    chmod -R a+rwX /opt/grayjay; \
     rm -rf /tmp/grayjay /tmp/grayjay.zip
 
 # LinuxServer's Selkies base copies these defaults into /config on first start.
