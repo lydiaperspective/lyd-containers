@@ -14,7 +14,7 @@ USER 1000
 SHELL ["/usr/bin/fakeroot", "--", "/bin/sh", "-c"]
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
-      ca-certificates curl unzip \
+      ca-certificates curl unzip xdg-utils fonts-liberation at-spi2-core \
       libgtk-3-0t64 libnss3 libasound2t64 libnotify4 libsecret-1-0 \
       libayatana-appindicator3-1 \
       libx11-6 libxcomposite1 libxcursor1 libxdamage1 libxext6 \
