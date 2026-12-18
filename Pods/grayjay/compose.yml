@@ -1,4 +1,4 @@
-# Grayjay Desktop - minimal Arch Linux kiosk, exposed through noVNC.
+# Grayjay Desktop - Selkies browser streaming with a headless Wayland session.
 # Run from /var/lydsrv/Pods/grayjay: podman compose up -d --build
 name: grayjay
 
@@ -8,17 +8,30 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        SELKIES_VERSION: ${SELKIES_VERSION:-2.3.0}
+        DISTRIB_FLAVOR: ${DISTRIB_FLAVOR:-debiantrixie}
     container_name: grayjay
     restart: unless-stopped
-    shm_size: "1gb"
+    shm_size: "2gb"
     ports:
-      # Keep the kiosk endpoint on localhost; publish it remotely with Tailscale Serve.
-      - "${BIND_ADDRESS:-127.0.0.1}:${KIOSK_HTTP_PORT:-3000}:3000"
+      # Loopback only; publish remotely with the existing Tailscale Serve service.
+      - "${BIND_ADDRESS:-127.0.0.1}:${KIOSK_HTTP_PORT:-3000}:8080"
     environment:
       TZ: ${TZ:-America/Halifax}
-      DISPLAY: ":0"
       HOME: /config
-      XDG_RUNTIME_DIR: /tmp/runtime-grayjay
+      XDG_CONFIG_HOME: /config/.config
+      XDG_DATA_HOME: /config/.local/share
+      XDG_CACHE_HOME: /config/.cache
+      SELKIES_WAYLAND: "true"
+      SELKIES_WM: "true"
+      SELKIES_DESKTOP: "false|locked"
+      SELKIES_WM_MAXIMIZE: "locked"
+      SELKIES_APP_RESTART: "true"
+      SELKIES_ENABLE_HTTPS: "false"
+      SELKIES_QUARANTINE_XDG: "off"
+      SELKIES_BASIC_AUTH_USER: ${SELKIES_BASIC_AUTH_USER:-grayjay}
+      SELKIES_BASIC_AUTH_PASSWORD: ${SELKIES_BASIC_AUTH_PASSWORD:?Set SELKIES_BASIC_AUTH_PASSWORD in .env}
     volumes:
-      # Preserve Grayjay profile, sign-ins, cookies, plugins, subscriptions and settings.
+      # Grayjay profile, sign-ins, cookies, plugins, subscriptions and settings.
       - ${LYDSRV:-/var/lydsrv}/Config/grayjay/config:/config:Z
