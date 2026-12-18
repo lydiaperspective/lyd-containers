@@ -1,11 +1,11 @@
 # lyd-containers
 
-Compose files, `.env` templates and configs for the lyd-opti server (rootless podman, `podman-compose`).
+Compose files, Dockerfiles, `.env` templates and configs for the lyd-opti server (rootless podman, `podman-compose`).
 The repo mirrors the server's standard folder layout under `/var/lydsrv`:
 
 | Folder    | Purpose                                            |
 |-----------|----------------------------------------------------|
-| `Pods/`   | compose files only (`Pods/<service>/compose.yml`)  |
+| `Pods/`   | compose files and build contexts (`Pods/<service>/`) |
 | `Config/` | container config files (`Config/<service>/...`)    |
 | `Storage/`| persistent data & databases (`Storage/<service>/<name>`) |
 | `Media/`, `Pictures/`, `Backups/`, `System/` | libraries, photo uploads, dumps, host config |
@@ -23,6 +23,7 @@ Only `Pods/` and `Config/` live in this repo; `Storage/` etc. are created on the
 | FileBrowser Quantum | `Pods/filebrowser` | 8090 | `/var/lydsrv` as one source, running as lydia |
 | Reactive Resume | `Pods/reactive-resume` | 3000 | Postgres + Redis + SeaweedFS (S3); AI provider settings in `.env` |
 | Immich | `Pods/immich` | 2283 | Postgres (vectorchord) + ML + Valkey |
+| Grayjay Desktop | `Pods/grayjay` | 3000 | KDE desktop in Webtop; Grayjay profile and logins persist in `Storage/grayjay/config` |
 
 ## Setup
 
@@ -33,7 +34,16 @@ $EDITOR /var/lydsrv/Pods/<service>/.env
 cd /var/lydsrv/Pods/<service> && podman-compose up -d
 ```
 
-`init-dirs.sh` never overwrites existing compose files, `.env` files or configs.
+Grayjay needs an image build on first start:
+
+```bash
+cd /var/lydsrv/Pods/grayjay
+podman-compose up -d --build
+```
+
+Open Grayjay's Webtop desktop at `http://127.0.0.1:3000` locally, or publish that localhost port through Tailscale Serve. Its entire desktop home is persisted under `Storage/grayjay/config`, including the Grayjay profile, source plugins, sign-in sessions, subscriptions and settings. Do not delete that directory if you want to retain the logins.
+
+`init-dirs.sh` never overwrites existing compose files, Dockerfiles, `.env` files or configs.
 
 ## Conventions
 
