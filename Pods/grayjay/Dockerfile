@@ -32,7 +32,7 @@ RUN set -eux; \
     rm -rf /tmp/grayjay /tmp/grayjay.zip
 
 # LinuxServer's Selkies base copies these defaults into /config on first start.
-COPY root/ / 
+COPY root/ /
 RUN chmod 0755 /defaults/autostart /defaults/autostart_wayland
 
 ENV TITLE="Grayjay" \
