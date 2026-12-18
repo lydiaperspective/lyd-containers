@@ -1,4 +1,4 @@
-# Grayjay Desktop - Selkies browser streaming with a headless Wayland session.
+# Grayjay Desktop - Arch Linux + LinuxServer Selkies headless Wayland.
 # Run from /var/lydsrv/Pods/grayjay: podman compose up -d --build
 name: grayjay
 
@@ -9,29 +9,26 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
-        SELKIES_VERSION: ${SELKIES_VERSION:-2.3.0}
-        DISTRIB_FLAVOR: ${DISTRIB_FLAVOR:-debiantrixie}
+        SELKIES_BASE_IMAGE: ${SELKIES_BASE_IMAGE:-ghcr.io/linuxserver/baseimage-selkies:arch}
     container_name: grayjay
     restart: unless-stopped
     shm_size: "2gb"
     ports:
-      # Loopback only; publish remotely with the existing Tailscale Serve service.
-      - "${BIND_ADDRESS:-127.0.0.1}:${KIOSK_HTTP_PORT:-4000}:8080"
+      # Selkies listens on 3000 internally; expose only on loopback for Tailscale Serve.
+      - "${BIND_ADDRESS:-127.0.0.1}:${KIOSK_HTTP_PORT:-4000}:3000"
     environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
       TZ: ${TZ:-America/Halifax}
-      HOME: /config
-      XDG_CONFIG_HOME: /config/.config
-      XDG_DATA_HOME: /config/.local/share
-      XDG_CACHE_HOME: /config/.cache
-      SELKIES_WAYLAND: "true"
+      CUSTOM_PORT: "3000"
+      CUSTOM_USER: ${CUSTOM_USER:-grayjay}
+      PASSWORD: ${PASSWORD:?Set PASSWORD in .env}
+      PIXELFLUX_WAYLAND: "true"
       SELKIES_WM: "true"
       SELKIES_DESKTOP: "false|locked"
-      SELKIES_WM_MAXIMIZE: "locked"
+      SELKIES_WM_MAXIMIZE: "true|locked"
       SELKIES_APP_RESTART: "true"
-      SELKIES_ENABLE_HTTPS: "false"
       SELKIES_QUARANTINE_XDG: "off"
-      SELKIES_BASIC_AUTH_USER: ${SELKIES_BASIC_AUTH_USER:-grayjay}
-      SELKIES_BASIC_AUTH_PASSWORD: ${SELKIES_BASIC_AUTH_PASSWORD:?Set SELKIES_BASIC_AUTH_PASSWORD in .env}
     volumes:
-      # Grayjay profile, sign-ins, cookies, plugins, subscriptions and settings.
+      # /config is the abc user's home and holds Grayjay's profile and sign-in data.
       - ${LYDSRV:-/var/lydsrv}/Config/grayjay/config:/config:Z
