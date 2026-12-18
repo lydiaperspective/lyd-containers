@@ -17,7 +17,9 @@ RUN pacman -Syu --noconfirm --needed \
     pacman -Scc --noconfirm && \
     rm -rf /var/cache/pacman/pkg/* /tmp/*
 
-# Install the official Grayjay Linux x64 desktop release.
+# Install the official Grayjay Linux x64 desktop release. Grayjay writes its
+# launch marker, logs and CEF cache beside the executable. Keep this app-private
+# directory writable for the runtime PUID/PGID selected by LinuxServer.
 RUN set -eux; \
     install -d -m 0755 /opt/grayjay /tmp/grayjay; \
     curl --fail --location --retry 3 \
@@ -28,9 +30,6 @@ RUN set -eux; \
     test -n "$APP_DIR"; \
     cp -a "$APP_DIR/." /opt/grayjay/; \
     test -x /opt/grayjay/Grayjay || chmod 0755 /opt/grayjay/Grayjay; \
-    # Grayjay writes its launch marker, logs and CEF cache beside the executable. \
-    # PUID/PGID are selected at runtime, so keep this app-private directory writable \
-    # regardless of the runtime UID configured by LinuxServer. \
     chmod -R a+rwX /opt/grayjay; \
     rm -rf /tmp/grayjay /tmp/grayjay.zip
 
