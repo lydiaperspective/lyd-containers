@@ -13,15 +13,16 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-# A single virtual X display, a tiny window manager, and Grayjay fullscreen.
-Xvfb "$DISPLAY" -screen 0 1920x1080x24 -ac -nolisten tcp &
-sleep 1
+# TigerVNC provides both the virtual X display and VNC server. Unlike the
+# previous Xvfb + x11vnc combination, it supports noVNC remote desktop resizing.
+Xvnc "$DISPLAY" -geometry 1920x1080 -depth 24 \
+  -localhost -rfbport 5900 -SecurityTypes None &
+sleep 2
+
 openbox --sm-disable &
 sleep 1
 
-# Serve only the Grayjay kiosk display in the browser, not a general desktop.
-x11vnc -display "$DISPLAY" -forever -shared -nopw -localhost -rfbport 5900 &
-sleep 1
+# Keep the VNC endpoint private to the container; expose only the noVNC web UI.
 websockify --web=/opt/noVNC 3000 127.0.0.1:5900 &
 sleep 1
 
