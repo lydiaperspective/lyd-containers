@@ -41,7 +41,7 @@ cd /var/lydsrv/Pods/grayjay
 podman-compose up -d --build
 ```
 
-Open the desktop locally at `https://127.0.0.1:3001` and accept Webtop's self-signed certificate, or point Tailscale Serve at `http://127.0.0.1:3000` so TLS is provided by Tailscale. Do not expose Webtop directly to the public internet. Set `WEBTOP_USER` and `WEBTOP_PASSWORD` in `.env` to enable its optional basic authentication before sharing access.
+The Dockerfile downloads the current Linux x64 desktop build from Grayjay's official download endpoint. Open the desktop locally at `https://127.0.0.1:3001` and accept Webtop's self-signed certificate, or point Tailscale Serve at `http://127.0.0.1:3000` so TLS is provided by Tailscale. Do not expose Webtop directly to the public internet. Set `WEBTOP_USER` and `WEBTOP_PASSWORD` in `.env` to enable its optional basic authentication before sharing access.
 
 The full Webtop home is persisted under `Storage/grayjay/config`, including Grayjay's profile, source plugins, sign-in sessions, subscriptions and settings. Keep this directory intact to retain logins between container rebuilds.
 
