@@ -9,7 +9,7 @@ ENV DISPLAY=:0 \
 RUN pacman -Syu --noconfirm archlinux-keyring && \
     pacman -S --noconfirm --needed \
       ca-certificates curl unzip python-pip \
-      xorg-server-xvfb openbox x11vnc \
+      tigervnc openbox \
       dbus gtk3 nss alsa-lib libnotify libsecret libappindicator-gtk3 \
       libx11 libxcomposite libxcursor libxdamage libxext libxi \
       libxrandr libxss libxtst libdrm mesa \
@@ -25,7 +25,14 @@ RUN set -eux; \
       --output /tmp/novnc.zip; \
     unzip -q /tmp/novnc.zip -d /opt; \
     mv /opt/noVNC-1.7.0 /opt/noVNC; \
-    rm -f /tmp/novnc.zip
+    rm -f /tmp/novnc.zip; \
+    printf '%s\\n' \
+      '<!DOCTYPE html>' \
+      '<html><head><meta charset="UTF-8">' \
+      '<meta http-equiv="refresh" content="0; url=/vnc.html?resize=remote">' \
+      '<script>window.location.replace("/vnc.html?resize=remote");</script>' \
+      '</head><body>Opening Grayjay...</body></html>' \
+      > /opt/noVNC/index.html
 
 # Fetch the official Linux x64 desktop release.
 RUN set -eux; \
