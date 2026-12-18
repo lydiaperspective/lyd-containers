@@ -22,7 +22,7 @@ sleep 1
 # Serve only the Grayjay kiosk display in the browser, not a general desktop.
 x11vnc -display "$DISPLAY" -forever -shared -nopw -localhost -rfbport 5900 &
 sleep 1
-websockify --web=/usr/share/novnc 3000 127.0.0.1:5900 &
+websockify --web=/opt/noVNC 3000 127.0.0.1:5900 &
 sleep 1
 
 cd /opt/grayjay
