@@ -15,7 +15,7 @@ Grayjay runs as a single application in a headless Wayland session and is stream
 4. Open `http://127.0.0.1:4000` locally, or keep using the existing Tailscale Serve service that proxies to `http://127.0.0.1:4000`.
 5. Sign in with the Selkies username and password configured in `.env`.
 
-The container listens on port 8080 internally and is bound to host loopback port 3000 by default. HTTPS is terminated by Tailscale Serve; Selkies basic authentication remains enabled as an additional access layer.
+The container listens on port 8080 internally and is bound to host loopback port 4000 by default (`KIOSK_HTTP_PORT=4000` in `.env.example`). HTTPS is terminated by Tailscale Serve; Selkies basic authentication remains enabled as an additional access layer.
 
 ## Persistence
 
