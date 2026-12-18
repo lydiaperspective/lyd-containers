@@ -23,7 +23,7 @@ Only `Pods/` and `Config/` live in this repo; `Storage/` etc. are created on the
 | FileBrowser Quantum | `Pods/filebrowser` | 8090 | `/var/lydsrv` as one source, running as lydia |
 | Reactive Resume | `Pods/reactive-resume` | 3000 | Postgres + Redis + SeaweedFS (S3); AI provider settings in `.env` |
 | Immich | `Pods/immich` | 2283 | Postgres (vectorchord) + ML + Valkey |
-| Grayjay Desktop | `Pods/grayjay` | 3000 | KDE desktop in Webtop; Grayjay profile and logins persist in `Storage/grayjay/config` |
+| Grayjay Desktop | `Pods/grayjay` | 3001 HTTPS / 3000 proxy | KDE desktop in Webtop; Grayjay profile and logins persist in `Storage/grayjay/config` |
 
 ## Setup
 
@@ -41,7 +41,9 @@ cd /var/lydsrv/Pods/grayjay
 podman-compose up -d --build
 ```
 
-Open Grayjay's Webtop desktop at `http://127.0.0.1:3000` locally, or publish that localhost port through Tailscale Serve. Its entire desktop home is persisted under `Storage/grayjay/config`, including the Grayjay profile, source plugins, sign-in sessions, subscriptions and settings. Do not delete that directory if you want to retain the logins.
+Open the desktop locally at `https://127.0.0.1:3001` and accept Webtop's self-signed certificate, or point Tailscale Serve at `http://127.0.0.1:3000` so TLS is provided by Tailscale. Do not expose Webtop directly to the public internet. Set `WEBTOP_USER` and `WEBTOP_PASSWORD` in `.env` to enable its optional basic authentication before sharing access.
+
+The full Webtop home is persisted under `Storage/grayjay/config`, including Grayjay's profile, source plugins, sign-in sessions, subscriptions and settings. Keep this directory intact to retain logins between container rebuilds.
 
 `init-dirs.sh` never overwrites existing compose files, Dockerfiles, `.env` files or configs.
 
